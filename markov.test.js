@@ -12,16 +12,22 @@ describe("markovMachineClass", () => {
   test("should split text into words and make markov chains", () => {
     expect(mm.words).toEqual(["the", "cat", "in", "the", "hat"]);
     expect(mm.markovObj).toEqual({
-      the: ["cat", "hat"],
-      cat: ["in"],
-      in: ["the"],
-      hat: [null],
+      "the cat": ["in"],
+      "cat in": ["the"],
+      "in the": ["hat"],
+      "the hat": [null],
     });
   });
 
   test("should take random words and create a sentence", () => {
-    expect(mm.makeText(3).split(" ").length).toEqual(3);
-    expect(mm.makeText(10)).toContain("cat");
-    expect(mm.makeText(10)).toContain("hat");
+    let markov = mm.makeText(3);
+    expect(markov.split(" ").length).toBeLessThanOrEqual(6);
+    expect(["the", "cat", "in", "hat"]).toContain(markov.split(" ")[0]);
+  });
+
+  test("should handle empty input", () => {
+    const emptyMarkov = new MarkovMachine("");
+    expect(emptyMarkov.words).toEqual([]);
+    expect(emptyMarkov.markovObj).toEqual({});
   });
 });

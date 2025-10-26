@@ -5,6 +5,7 @@ export class MarkovMachine {
     let words = text.split(/[ \r\n]+/);
     this.words = words.filter((c) => c !== "");
     this.markovObj = {};
+    this.keys;
     this.makeChains();
   }
 
@@ -13,38 +14,57 @@ export class MarkovMachine {
    *  for text of "the cat in the hat", chains will be
    *  {"the": ["cat", "hat"], "cat": ["in"], "in": ["the"], "hat": [null]} */
   makeChains() {
-    for (let i = 0; i < this.words.length; i++) {
-      let word = this.words[i];
+    for (let i = 0; i < this.words.length - 1; i++) {
+      let secondWord = this.words[i + 1];
+      if (!secondWord) secondWord = null;
+
+      let word = `${this.words[i]} ${secondWord}`;
 
       if (!this.markovObj[word]) this.markovObj[word] = [];
 
-      let nextWord = this.words[i + 1];
+      let nextWord = this.words[i + 2];
       if (!nextWord) nextWord = null;
 
       this.markovObj[word].push(nextWord);
+      this.keys = Object.keys(this.markovObj);
     }
   }
 
   makeText(numWords = 100) {
-    // TODO
     const sentence = [];
-    let curWord = this.words[Math.floor(Math.random() * this.words.length)];
+    let curWord = this.getFirstWord();
 
-    while (numWords > sentence.length) {
-      const words = this.markovObj[curWord];
-
-      if (!words) words = this.markovObj[this.markovObj.indexOf(curWord + 1)];
-
-      const randomIdx = Math.floor(Math.random() * words.length);
-
-      let nextWord = words[randomIdx];
-
-      if (nextWord == null) nextWord = this.words[randomIdx + 1];
-
+    while (sentence.length < numWords) {
       sentence.push(curWord);
-      curWord = nextWord;
+      let words = this.markovObj[curWord] || [];
+
+      if (words.length === 0) {
+        curWord = this.getFirstWord();
+        continue;
+      }
+
+      const randIdx = Math.floor(Math.random() * words.length);
+      curWord = words[randIdx];
+
+      if (sentence.length === numWords - 1) {
+        sentence.push(curWord + ".");
+        break;
+      }
     }
 
     return sentence.join(" ");
+  }
+
+  getFirstWord() {
+    let word = this.keys[Math.floor(Math.random() * this.keys.length)];
+    let x = 0;
+
+    while (word && word[0] != word[0].toUpperCase() && x < 10) {
+      word = this.keys[Math.floor(Math.random() * this.keys.length)];
+      x++;
+    }
+
+    word ? word : null;
+    return word;
   }
 }
